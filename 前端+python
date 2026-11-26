@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>前端 + Python 零基础学习之路</title>
+<style>
+  :root{
+    --blue:#2563eb; --blue-dark:#1d4ed8; --bg:#f6f8fc; --card:#ffffff;
+    --text:#1f2937; --sub:#6b7280; --line:#e5e7eb; --code-bg:#0f172a;
+    --code-text:#e2e8f0; --green:#16a34a; --amber:#d97706;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.75;}
+  /* 顶栏 */
+  header.topbar{position:sticky;top:0;z-index:50;background:var(--card);border-bottom:1px solid var(--line);padding:0 24px;height:60px;display:flex;align-items:center;gap:16px;}
+  .topbar .logo{font-weight:800;font-size:18px;color:var(--blue);white-space:nowrap;}
+  .topbar .logo span{color:var(--text);}
+  .search-box{flex:1;max-width:360px;position:relative;}
+  .search-box input{width:100%;padding:8px 12px 8px 34px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:14px;outline:none;}
+  .search-box input:focus{border-color:var(--blue);background:#fff;}
+  .search-box::before{content:"🔍";position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:13px;opacity:.6;}
+  .progress-wrap{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--sub);}
+  .progress-bar{width:140px;height:8px;background:var(--line);border-radius:99px;overflow:hidden;}
+  .progress-bar i{display:block;height:100%;width:0;background:var(--green);border-radius:99px;transition:width .3s;}
+  /* 布局 */
+  .layout{display:flex;max-width:1400px;margin:0 auto;}
+  nav.sidebar{width:280px;flex-shrink:0;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;padding:20px 12px;}
+  .nav-module{margin-bottom:14px;}
+  .nav-module h3{font-size:13px;color:var(--blue);padding:6px 10px;letter-spacing:.5px;}
+  .nav-module a{display:block;padding:6px 10px 6px 18px;font-size:14px;color:var(--sub);text-decoration:none;border-radius:8px;border-left:2px solid transparent;}
+  .nav-module a:hover{background:#eef2ff;color:var(--blue);}
+  .nav-module a.done{color:var(--green);}
+  .nav-module a.done::before{content:"✔ ";}
+  main.content{flex:1;padding:28px 36px 120px;min-width:0;}
+  /* 区块 */
+  .hero{background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;border-radius:20px;padding:34px 30px;margin-bottom:28px;}
+  .hero h1{font-size:26px;margin-bottom:10px;}
+  .hero p{opacity:.92;font-size:15px;max-width:760px;}
+  .hero .tags{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;}
+  .hero .tags span{background:rgba(255,255,255,.18);padding:5px 12px;border-radius:99px;font-size:13px;}
+  .module-title{font-size:22px;font-weight:800;margin:38px 0 6px;padding-top:10px;}
+  .module-desc{color:var(--sub);font-size:14px;margin-bottom:18px;}
+  section.lesson{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 26px;margin-bottom:20px;scroll-margin-top:76px;}
+  .lesson-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px;}
+  .lesson-num{flex-shrink:0;background:#eef2ff;color:var(--blue);font-weight:700;font-size:13px;border-radius:10px;padding:4px 10px;margin-top:3px;}
+  .lesson-head h2{font-size:19px;}
+  .done-check{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sub);cursor:pointer;white-space:nowrap;}
+  .done-check input{width:16px;height:16px;accent-color:var(--green);cursor:pointer;}
+  .lesson h4{margin:16px 0 8px;font-size:15px;color:var(--blue-dark);}
+  .lesson p{margin-bottom:10px;font-size:15px;}
+  .lesson ul,.lesson ol{margin:6px 0 12px 22px;}
+  .lesson li{margin-bottom:6px;font-size:15px;}
+  .tip{background:#fffbeb;border-left:4px solid var(--amber);padding:12px 14px;border-radius:10px;font-size:14px;margin:12px 0;}
+  .practice{background:#f0fdf4;border-left:4px solid var(--green);padding:12px 14px;border-radius:10px;font-size:14px;margin:12px 0;}
+  .code-block{position:relative;margin:14px 0;}
+  .code-block .lang{position:absolute;top:10px;right:14px;font-size:12px;color:#94a3b8;z-index:1;}
+  .copy-btn{position:absolute;top:10px;right:70px;background:rgba(255,255,255,.12);color:#e2e8f0;border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer;z-index:1;}
+  .copy-btn:hover{background:rgba(255,255,255,.25);}
+  pre{background:var(--code-bg);color:var(--code-text);border-radius:14px;padding:18px 18px;overflow-x:auto;font-family:"JetBrains Mono",Consolas,Monaco,monospace;font-size:13.5px;line-height:1.7;}
+  pre code{font-family:inherit;}
+  table.cheatsheet{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px;}
+  table.cheatsheet th,table.cheatsheet td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top;}
+  table.cheatsheet th{background:#eef2ff;color:var(--blue-dark);}
+  table.cheatsheet code{background:#f1f5f9;padding:1px 6px;border-radius:5px;font-size:13px;color:var(--blue-dark);}
+  .note-inline{background:#f1f5f9;padding:1px 6px;border-radius:5px;font-size:13.5px;}
+  .empty{padding:60px;text-align:center;color:var(--sub);}
+  footer.foot{text-align:center;color:var(--sub);font-size:13px;padding:30px;}
+  @media (max-width:900px){
+    nav.sidebar{display:none;}
+    main.content{padding:18px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo">💻 编程<span>学习之路</span></div>
+  <div class="search-box"><input id="searchInput" type="text" placeholder="搜索知识点 / 标签…"></div>
+  <div class="progress-wrap">
+    <span>学习进度</span>
+    <div class="progress-bar"><i id="progressBar"></i></div>
+    <span id="progressText">0/0</span>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar"></nav>
+  <main class="content" id="content">
+    <div class="hero">
+      <h1>从零开始：前端 + Python 全栈入门小站</h1>
+      <p>这门课带你按「HTML 搭骨架 → CSS 穿衣服 → JavaScript 让页面动起来 → Python 写后端 → 前后端拼成一个完整网站」的顺序，一步一步学到能自己手搓网站、独立敲代码。每个知识点都有大白话讲解、可直接复制运行的代码示例和动手练习。</p>
+      <div class="tags"><span>HTML 标签详解</span><span>CSS 布局</span><span>JavaScript 交互</span><span>Python 基础</span><span>Flask 后端</span><span>完整实战项目</span></div>
+    </div>
+    <div id="lessons"></div>
+  </main>
+</div>
+
+<footer class="foot">跟着章节顺序学，每学完一小节就勾选「已掌握」，进度会自动保存在浏览器本地。</footer>
+
+<script>
+/* ============ 课程数据 ============
+   每个小节：{ id, module, title, html(讲解), code(纯文本代码), lang, note, practice }
+   code 为纯文本，渲染时用 textContent，无需转义尖括号。 */
+
+const MODULES = [
+  { key:"m1", name:"模块一 · 开篇与准备" },
+  { key:"m2", name:"模块二 · HTML 网页骨架（标签详解）" },
+  { key:"m3", name:"模块三 · CSS 给网页穿衣服" },
+  { key:"m4", name:"模块四 · JavaScript 让网页动起来" },
+  { key:"m5", name:"模块五 · Python 后端入门" },
+  { key:"m6", name:"模块六 · 综合实战：手搓一个完整网站" },
+  { key:"m7", name:"模块七 · 学习方法与进阶路线" }
+];
+
+const COURSES = [
+/* ================= 模块一 ================= */
+{
+  id:"m1-1", module:"m1", title:"1.1 学完这个小站，你能达到什么水平",
+  html:`<p>很多零基础同学最关心的问题：<strong>学完之后能不能自己做网站？</strong>答案是可以。这个小站的目标不是让你背概念，而是按真实做网站的顺序，带你掌握下面这条完整链路：</p>
+  <ul>
+    <li><strong>HTML</strong>：决定网页上「有什么」——标题、段落、图片、按钮、输入框、表格。</li>
+    <li><strong>CSS</strong>：决定网页「长什么样」——颜色、字体、排版、间距、布局、手机端适配。</li>
+    <li><strong>JavaScript</strong>：决定网页「能做什么」——点按钮有反应、表单校验、内容动态更新。</li>
+    <li><strong>Python</strong>：跑在服务器上的后端程序——接收用户请求、读写数据、返回结果。</li>
+    <li><strong>前后端对接</strong>：前端页面通过网络请求调用 Python 后端，拼成一个真正能用的网站。</li>
+  </ul>
+  <div class="tip">📌 学习建议：不要只看不敲。每段示例代码都建议自己新建文件敲一遍，运行看到效果后，再改几个参数观察变化——这是零基础建立手感最快的方式。</div>`,
+  practice:"动手目标：先在心里明确你想学完后做的第一个小网站是什么（个人主页 / 留言板 / 待办清单 / 作品展示页），后面每个知识点都往这个目标上靠。"
+},
+{
+  id:"m1-2", module:"m1", title:"1.2 前端、后端、Python 分别是什么",
+  html:`<p>用一家餐厅打比方，最容易理解：</p>
+  <ul>
+    <li><strong>前端（HTML/CSS/JS）</strong>= 餐厅的大堂和菜单：顾客直接看到、点到、摸到的部分，全部运行在用户的浏览器里。</li>
+    <li><strong>后端（Python）</strong>= 后厨：顾客看不到，但负责做菜、查库存、记账，运行在服务器上，把结果端回给前台。</li>
+    <li><strong>数据库</strong>= 仓库：存放菜单、订单、用户留言等长期保存的数据（本小站先建立概念，后续项目里用文件或轻量存储演示）。</li>
+  </ul>
+  <p>一次完整访问网站的过程：浏览器把请求发给 Python 后端 → 后端处理（查数据/算逻辑）→ 返回网页或数据 → 浏览器用 HTML/CSS/JS 把它画出来。</p>`,
+  practice:"理解检验：用自己的话写三句话，分别说明前端、后端、数据库各自负责什么。"
+},
+{
+  id:"m1-3", module:"m1", title:"1.3 开发环境准备（浏览器 + 编辑器 + Python）",
+  html:`<h4>① 浏览器</h4>
+  <p>Chrome 或 Edge 均可，自带「开发者工具」：在网页上按 <span class="note-inline">F12</span> 即可查看代码、调试 JS、看报错，是写网页时最常用的工具。</p>
+  <h4>② 代码编辑器</h4>
+  <p>推荐 <strong>VS Code</strong>（免费）：写 HTML/CSS/JS/Python 都用它。安装后把工作文件夹拖进去，右键新建文件即可。</p>
+  <h4>③ 安装 Python</h4>
+  <p>到 Python 官网下载对应系统的安装包，安装时 <strong>务必勾选 “Add Python to PATH”</strong>。安装完成后在终端（命令行）输入下面命令，能显示版本号即成功：</p>`,
+  code:`# Windows: 打开 cmd 或 PowerShell；macOS/Linux: 打开终端
+python --version
+# 若上面无效，试：
+python3 --version`,
+  lang:"终端命令",
+  note:"HTML/CSS/JS 不需要安装任何环境：新建一个后缀为 .html 的文件，双击用浏览器打开就能运行。",
+  practice:"任务：装好 VS Code 和 Python；在 VS Code 里新建 hello.html，先随便写一行字，双击用浏览器打开确认能看到。"
+},
+{
+  id:"m1-4", module:"m1", title:"1.4 写出人生第一个网页",
+  html:`<p>下面是一个最完整、可直接运行的 HTML 骨架。把它保存为 <span class="note-inline">index.html</span>，双击用浏览器打开，你就做出了第一个网页。后面模块二会逐行解释每个标签的作用。</p>`,
+  code:`<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>我的第一个网页</title>
+</head>
+<body>
+  <h1>你好，世界！</h1>
+  <p>这是我亲手写的第一个网页。</p>
+</body>
+</html>`,
+  lang:"HTML",
+  practice:"练习：把标题改成自己的名字，把段落改成一句自我介绍，保存后刷新浏览器看变化。"
+},
+
+/* ================= 模块二：HTML ================= */
+{
+  id:"m2-1", module:"m2", title:"2.1 文档基本结构：DOCTYPE、html、head、body",
+  html:`<p>任何 HTML 网页都是一棵树，最外层由四个部分组成：</p>
+  <ul>
+    <li><span class="note-inline">&lt;!DOCTYPE html&gt;</span>：告诉浏览器这是 HTML5 文档，写在第一行，不闭合。</li>
+    <li><span class="note-inline">&lt;html&gt;</span>：整个页面的根标签，<span class="note-inline">lang="zh-CN"</span> 表示页面语言为中文。</li>
+    <li><span class="note-inline">&lt;head&gt;</span>：放「给浏览器看的信息」——标题、编码、字符集、外部样式，用户在页面上看不到。</li>
+    <li><span class="note-inline">&lt;body&gt;</span>：放「用户看到的所有内容」——文字、图片、按钮等。</li>
+  </ul>
+  <p>标签通常成对出现：<span class="note-inline">&lt;标签名&gt;内容&lt;/标签名&gt;</span>，前面是开始标签，带斜杠的是结束标签。</p>`,
+  code:`<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>页面标题（显示在浏览器标签页）</title>
+</head>
+<body>
+  这里才是用户看到的内容。
+</body>
+</html>`,
+  lang:"HTML",
+  practice:"练习：新建一个文件，按这个四层结构写好，只在 body 里放一句话，确认浏览器标签页标题与页面内容分别来自 head 和 body。"
+},
+{
+  id:"m2-2", module:"m2", title:"2.2 头部标签：meta、title、link、style、script",
+  html:`<p>head 里的标签不直接显示在页面上，但决定页面的编码、标题、图标和引入的外部资源：</p>
+  <ul>
+    <li><span class="note-inline">&lt;meta charset="UTF-8"&gt;</span>：设置字符编码为 UTF-8，防止中文乱码，必须写。</li>
+    <li><span class="note-inline">&lt;meta name="viewport"&gt;</span>：让页面在手机上按正确宽度显示，做响应式必备。</li>
+    <li><span class="note-inline">&lt;title&gt;</span>：浏览器标签页上显示的标题。</li>
+    <li><span class="note-inline">&lt;link&gt;</span>：引入外部 CSS 样式表或网站图标。</li>
+    <li><span class="note-inline">&lt;style&gt;</span>：在页面内写 CSS 样式。</li>
+    <li><span class="note-inline">&lt;script&gt;</span>：引入或编写 JavaScript。</li>
+  </ul>`,
+  code:`<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>个人主页</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { background: #f5f5f5; }
+  </style>
+  <script src="main.js"><\/script>
+</head>`,
+  lang:"HTML",
+  practice:"理解：思考为什么中文偶尔会出现乱码？答案就在 charset 设置上。"
+},
+{
+  id:"m2-3", module:"m2", title:"2.3 标题标签 h1 ~ h6",
+  html:`<p>标题用来划分文章层级：<span class="note-inline">h1</span> 是最大的主标题，<span class="note-inline">h6</span> 是最小的小标题。一个页面一般只保留 <strong>一个 h1</strong>（页面主标题），其余用 h2、h3 往下分级，这对搜索引擎和结构清晰都很重要。</p>`,
+  code:`<h1>一级标题：网站主标题</h1>
+<h2>二级标题：章节名</h2>
+<h3>三级标题：小节名</h3>
+<h4>四级标题</h4>
+<h5>五级标题</h5>
+<h6>六级标题</h6>`,
+  lang:"HTML",
+  practice:"练习：写一篇短文，用 h1 做文章名，h2 分两个小节，观察字号由大到小的层级。"
+},
+{
+  id:"m2-4", module:"m2", title:"2.4 段落 p、换行 br、分隔线 hr",
+  html:`<ul>
+    <li><span class="note-inline">&lt;p&gt;</span>：段落标签，浏览器会自动在段落上下留出间距。</li>
+    <li><span class="note-inline">&lt;br&gt;</span>：换行标签，<strong>单标签</strong>，不需要结束标签。</li>
+    <li><span class="note-inline">&lt;hr&gt;</span>：水平分隔线，也是单标签，用来划分内容区块。</li>
+  </ul>
+  <div class="tip">⚠️ 注意：在代码里按回车敲空格，浏览器默认不会换行显示；要换行必须用 &lt;br&gt; 或另起一个 &lt;p&gt;。</div>`,
+  code:`<p>这是第一段文字。段落之间会自动有间距。</p>
+<p>这是第二段。<br>br 标签在这里强制换行了。</p>
+<hr>
+<p>分隔线下面的内容。</p>`,
+  lang:"HTML",
+  practice:"练习：写一段两行的自我介绍，第一行用 p，第二行在同一个 p 里用 br 换行，对比两种效果。"
+},
+{
+  id:"m2-5", module:"m2", title:"2.5 文本样式标签：strong、em、mark、small、del、sub、sup",
+  html:`<p>这些标签负责文字的「语义和外观」，建议用语义化标签而不是单纯靠加粗斜体：</p>
+  <ul>
+    <li><span class="note-inline">&lt;strong&gt;</span>：重要内容，加粗显示。</li>
+    <li><span class="note-inline">&lt;em&gt;</span>：强调内容，斜体显示。</li>
+    <li><span class="note-inline">&lt;mark&gt;</span>：高亮标记（黄色背景）。</li>
+    <li><span class="note-inline">&lt;small&gt;</span>：小号字，常用于注释、版权。</li>
+    <li><span class="note-inline">&lt;del&gt;</span>：删除线；<span class="note-inline">&lt;ins&gt;</span>：下划线插入。</li>
+    <li><span class="note-inline">&lt;sub&gt;</span>：下标；<span class="note-inline">&lt;sup&gt;</span>：上标。</li>
+  </ul>`,
+  code:`<p><strong>加粗重点</strong>，<em>斜体强调</em>，<mark>高亮文字</mark>。</p>
+<p><small>这是备注小字</small>，原价 <del>199</del> 现价 99。</p>
+<p>水的化学式：H<sub>2</sub>O；平方：x<sup>2</sup></p>`,
+  lang:"HTML",
+  practice:"练习：写一句带价格对比的文案，用 del 划掉原价，用 strong 标出现价。"
+},
+{
+  id:"m2-6", module:"m2", title:"2.6 超链接 a：跳转网页、锚点、邮箱",
+  html:`<p><span class="note-inline">&lt;a&gt;</span> 标签创建链接，核心属性：</p>
+  <ul>
+    <li><span class="note-inline">href</span>：链接目标地址，必填。</li>
+    <li><span class="note-inline">target="_blank"</span>：在新标签页打开；默认在当前页打开。</li>
+    <li><span class="note-inline">href="#id"</span>：跳转到本页某个元素（锚点）。</li>
+    <li><span class="note-inline">href="mailto:邮箱"</span>：点击打开邮件客户端。</li>
+  </ul>`,
+  code:`<!-- 跳转到外部网站，新标签页打开 -->
+<a href="https://www.example.com" target="_blank">访问示例网站</a>
+
+<!-- 跳转到本页底部（锚点） -->
+<a href="#footer">跳到页脚</a>
+
+<!-- 链接到站内其他页面 -->
+<a href="about.html">关于我</a>
+
+<!-- 发送邮件 -->
+<a href="mailto:hello@example.com">给我发邮件</a>
+
+<p id="footer">这是页脚区域。</p>`,
+  lang:"HTML",
+  practice:"练习：做三个链接，分别跳转到百度、站内一个 html 文件、本页底部，观察 target 不同的效果。"
+},
+{
+  id:"m2-7", module:"m2", title:"2.7 图片 img：插入图片与 alt 替代文字",
+  html:`<p><span class="note-inline">&lt;img&gt;</span> 是单标签，常用属性：</p>
+  <ul>
+    <li><span class="note-inline">src</span>：图片路径（本地相对路径或网络网址），必填。</li>
+    <li><span class="note-inline">alt</span>：图片加载失败时显示的替代文字，也方便无障碍阅读，建议必填。</li>
+    <li><span class="note-inline">width / height</span>：显示宽高（像素），一般只设一个让图片等比例缩放。</li>
+  </ul>
+  <div class="tip">📁 本地图片建议和 html 文件放在同一个 images 文件夹里，路径写成 images/photo.jpg，不要直接用电脑磁盘绝对路径（换电脑就打不开）。</div>`,
+  code:`<!-- 网络图片 -->
+<img src="https://www.example.com/cat.jpg" alt="一只橘猫" width="300">
+
+<!-- 本地图片：相对路径 -->
+<img src="images/photo.jpg" alt="我的照片">`,
+  lang:"HTML",
+  practice:"练习：在网页里插入一张本地图片，故意把 src 改错，观察 alt 文字如何显示。"
+},
+{
+  id:"m2-8", module:"m2", title:"2.8 列表：ul 无序列表、ol 有序列表、dl 定义列表",
+  html:`<ul>
+    <li><span class="note-inline">&lt;ul&gt;</span>：无序列表，每项前默认圆点；里面每个项用 <span class="note-inline">&lt;li&gt;</span>。</li>
+    <li><span class="note-inline">&lt;ol&gt;</span>：有序列表，每项前自动编号。</li>
+    <li><span class="note-inline">&lt;dl&gt;</span>：定义列表，<span class="note-inline">&lt;dt&gt;</span> 是术语，<span class="note-inline">&lt;dd&gt;</span> 是解释。</li>
+  </ul>`,
+  code:`<!-- 无序列表 -->
+<ul>
+  <li>HTML</li>
+  <li>CSS</li>
+  <li>JavaScript</li>
+</ul>
+
+<!-- 有序列表 -->
+<ol>
+  <li>打开编辑器</li>
+  <li>新建文件</li>
+  <li>编写代码</li>
+</ol>
+
+<!-- 定义列表 -->
+<dl>
+  <dt>前端</dt>
+  <dd>用户浏览器里看到的界面</dd>
+  <dt>后端</dt>
+  <dd>服务器上运行的程序逻辑</dd>
+</dl>`,
+  lang:"HTML",
+  practice:"练习：用 ol 写出你学完本站后的三步骤计划，用 ul 列出你想做的三个网站。"
+},
+{
+  id:"m2-9", module:"m2", title:"2.9 容器 div 与 span",
+  html:`<p><span class="note-inline">div</span> 和 <span class="note-inline">span</span> 本身没有显示样式，是用来「打包分组」的盒子，方便后面用 CSS 统一控制一组元素：</p>
+  <ul>
+    <li><span class="note-inline">&lt;div&gt;</span>：块级容器，独占一行，常用于划分大区块。</li>
+    <li><span class="note-inline">&lt;span&gt;</span>：行内容器，不换行，常用于单独包裹一小段文字做样式。</li>
+  </ul>`,
+  code:`<div class="card">
+  <h3>卡片标题</h3>
+  <p>这是卡片里的一段文字，其中<span style="color:blue">这几个字</span>被单独标蓝。</p>
+</div>
+<div class="card">
+  另一个独立区块。
+</div>`,
+  lang:"HTML",
+  practice:"理解：回忆餐厅例子，div 相当于一张独立的桌子，span 相当于盘子里单独夹出的一筷子菜。"
+},
+{
+  id:"m2-10", module:"m2", title:"2.10 表格：table、tr、td、th、thead、tbody、caption",
+  html:`<p>表格用来展示行列数据，标签层级如下：</p>
+  <ul>
+    <li><span class="note-inline">&lt;table&gt;</span>：表格整体。</li>
+    <li><span class="note-inline">&lt;caption&gt;</span>：表格标题。</li>
+    <li><span class="note-inline">&lt;thead&gt;</span> / <span class="note-inline">&lt;tbody&gt;</span>：表头区 / 表体区（语义分组）。</li>
+    <li><span class="note-inline">&lt;tr&gt;</span>：一行；<span class="note-inline">&lt;th&gt;</span>：表头单元格（加粗居中）；<span class="note-inline">&lt;td&gt;</span>：普通单元格。</li>
+  </ul>`,
+  code:`<table>
+  <caption>课程成绩表</caption>
+  <thead>
+    <tr>
+      <th>姓名</th><th>科目</th><th>分数</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>张三</td><td>HTML</td><td>95</td>
+    </tr>
+    <tr>
+      <td>李四</td><td>CSS</td><td>88</td>
+    </tr>
+  </tbody>
+</table>`,
+  lang:"HTML",
+  note:"表格默认没有边框，边框、间距、背景色通常交给 CSS 设置；不要用表格来做整页布局（布局用 CSS 弹性/网格）。",
+  practice:"练习：自己画一个三列四行的课程表，列名：星期、上午、下午。"
+},
+{
+  id:"m2-11", module:"m2", title:"2.11 表单：form、input、label、select、textarea、button",
+  html:`<p>表单负责收集用户输入（注册、登录、留言、搜索），是前端和后端交互的入口：</p>
+  <ul>
+    <li><span class="note-inline">&lt;form&gt;</span>：表单外壳，<span class="note-inline">action</span> 是提交地址，<span class="note-inline">method</span> 是提交方式（get / post）。</li>
+    <li><span class="note-inline">&lt;input&gt;</span>：输入控件，靠 <span class="note-inline">type</span> 决定形态；<span class="note-inline">name</span> 是提交给后端时的字段名，<span class="note-inline">value</span> 是默认值。</li>
+    <li><span class="note-inline">&lt;label&gt;</span>：文字说明，<span class="note-inline">for</span> 绑定对应 input 的 id，点文字也能聚焦输入框。</li>
+    <li><span class="note-inline">&lt;select&gt;</span> 下拉框，选项用 <span class="note-inline">&lt;option&gt;</span>；<span class="note-inline">&lt;textarea&gt;</span> 多行文本；<span class="note-inline">&lt;button&gt;</span> 按钮。</li>
+  </ul>
+  <h4>input 常用 type 一览</h4>
+  <p><span class="note-inline">text</span> 单行文本 · <span class="note-inline">password</span> 密码 · <span class="note-inline">email</span> 邮箱 · <span class="note-inline">number</span> 数字 · <span class="note-inline">radio</span> 单选 · <span class="note-inline">checkbox</span> 多选 · <span class="note-inline">date</span> 日期 · <span class="note-inline">file</span> 文件 · <span class="note-inline">submit</span> 提交按钮。</p>`,
+  code:`<form action="/submit" method="post">
+  <label for="username">用户名：</label>
+  <input type="text" id="username" name="username" placeholder="请输入用户名">
+
+  <br><br>
+  <label for="pwd">密码：</label>
+  <input type="password" id="pwd" name="password">
+
+  <br><br>
+  性别：
+  <input type="radio" name="gender" value="male" id="m">
+  <label for="m">男</label>
+  <input type="radio" name="gender" value="female" id="f">
+  <label for="f">女</label>
+
+  <br><br>
+  <label for="city">城市：</label>
+  <select id="city" name="city">
+    <option value="jn">济南</option>
+    <option value="bj">北京</option>
+  </select>
+
+  <br><br>
+  <label for="msg">留言：</label>
+  <textarea id="msg" name="message" rows="4" cols="30"></textarea>
+
+  <br><br>
+  <button type="submit">提交</button>
+  <button type="reset">重置</button>
+</form>`,
+  lang:"HTML",
+  note:"单选框 radio 一组必须使用相同的 name，才能实现互斥；复选框 checkbox 则各自独立。",
+  practice:"练习：做一个注册表单，包含用户名、密码、邮箱、性别单选、爱好多选、提交按钮，先不接后端，只把页面搭出来。"
+},
+{
+  id:"m2-12", module:"m2", title:"2.12 语义化标签：header、nav、main、section、article、aside、footer",
+  html:`<p>早期网页全用 div 划分结构，搜索引擎和读屏软件难以理解。HTML5 提供了有明确含义的语义标签，写法和 div 一样，但一看标签名就知道区块用途：</p>
+  <ul>
+    <li><span class="note-inline">&lt;header&gt;</span>：页头 / 区块头部。</li>
+    <li><span class="note-inline">&lt;nav&gt;</span>：导航菜单。</li>
+    <li><span class="note-inline">&lt;main&gt;</span>：页面主体内容（每页一个）。</li>
+    <li><span class="note-inline">&lt;section&gt;</span>：内容章节。</li>
+    <li><span class="note-inline">&lt;article&gt;</span>：独立完整的文章 / 卡片。</li>
+    <li><span class="note-inline">&lt;aside&gt;</span>：侧边栏、相关推荐。</li>
+    <li><span class="note-inline">&lt;footer&gt;</span>：页脚。</li>
+  </ul>`,
+  code:`<header>网站 Logo + 导航</header>
+<nav>
+  <a href="/">首页</a>
+  <a href="/about">关于</a>
+</nav>
+<main>
+  <section>
+    <article>
+      <h2>文章标题</h2>
+      <p>文章正文……</p>
+    </article>
+    <aside>相关推荐</aside>
+  </section>
+</main>
+<footer>版权信息 © 2026</footer>`,
+  lang:"HTML",
+  practice:"练习：把你之前写的练习页面，用 header / nav / main / section / footer 重新组织一遍结构。"
+},
+{
+  id:"m2-13", module:"m2", title:"2.13 多媒体：audio 音频、video 视频",
+  html:`<p>网页可以直接嵌入音频和视频，<span class="note-inline">controls</span> 属性显示播放控制条，<span class="note-inline">autoplay</span> 自动播放（多数浏览器需配合静音），<span class="note-inline">loop</span> 循环播放。</p>`,
+  code:`<audio src="music.mp3" controls></audio>
+
+<video src="demo.mp4" controls width="640" poster="cover.jpg"></video>`,
+  lang:"HTML",
+  practice:"了解即可：poster 是视频未播放时显示的封面图。"
+},
+{
+  id:"m2-14", module:"m2", title:"2.14 全局属性：id、class、title、style",
+  html:`<p>几乎所有标签都能使用的通用属性：</p>
+  <ul>
+    <li><span class="note-inline">id</span>：元素的唯一编号，全页面不能重复，供锚点、JS 获取元素使用。</li>
+    <li><span class="note-inline">class</span>：类名，可重复、可多个（空格分隔），供 CSS / JS 批量选中一组元素。</li>
+    <li><span class="note-inline">title</span>：鼠标悬停时显示的提示文字。</li>
+    <li><span class="note-inline">style</span>：直接写内联样式（一般建议样式放在 CSS 里，仅临时调试用）。</li>
+  </ul>`,
+  code:`<p id="intro" class="text blue" title="鼠标悬停看到的提示">一段文字</p>
+<div class="card highlight">多个类名用空格分开</div>`,
+  lang:"HTML",
+  note:"命名习惯：class 常用小写加连字符，如 class=\"news-list\"；id 见名知意，如 id=\"submitBtn\"。",
+  practice:"练习：给页面三个段落分别设置不同 class，再给其中一个设置唯一 id，为模块三写样式做准备。"
+},
+{
+  id:"m2-15", module:"m2", title:"2.15 HTML 常用标签速查表",
+  html:`<p>下面这张表可以收藏，写页面时随时回来对照：</p>
+  <table class="cheatsheet">
+    <tr><th>标签</th><th>作用</th><th>关键属性</th></tr>
+    <tr><td><code>&lt;h1&gt;~&lt;h6&gt;</code></td><td>标题层级</td><td>—</td></tr>
+    <tr><td><code>&lt;p&gt;</code></td><td>段落</td><td>—</td></tr>
+    <tr><td><code>&lt;a&gt;</code></td><td>超链接</td><td>href、target</td></tr>
+    <tr><td><code>&lt;img&gt;</code></td><td>图片</td><td>src、alt、width</td></tr>
+    <tr><td><code>&lt;ul&gt;/&lt;ol&gt;/&lt;li&gt;</code></td><td>无序/有序列表</td><td>—</td></tr>
+    <tr><td><code>&lt;div&gt;/&lt;span&gt;</code></td><td>块级/行内容器</td><td>class、id</td></tr>
+    <tr><td><code>&lt;table&gt;</code></td><td>表格</td><td>tr、th、td</td></tr>
+    <tr><td><code>&lt;form&gt;</code></td><td>表单</td><td>action、method</td></tr>
+    <tr><td><code>&lt;input&gt;</code></td><td>输入控件</td><td>type、name、value、placeholder</td></tr>
+    <tr><td><code>&lt;select&gt;/&lt;option&gt;</code></td><td>下拉选择</td><td>name</td></tr>
+    <tr><td><code>&lt;textarea&gt;</code></td><td>多行文本</td><td>rows、cols</td></tr>
+    <tr><td><code>&lt;button&gt;</code></td><td>按钮</td><td>type</td></tr>
+    <tr><td><code>&lt;header&gt;/&lt;nav&gt;/&lt;main&gt;/&lt;section&gt;/&lt;article&gt;/&lt;aside&gt;/&lt;footer&gt;</code></td><td>语义化结构标签</td><td>—</td></tr>
+    <tr><td><code>&lt;audio&gt;/&lt;video&gt;</code></td><td>音视频</td><td>src、controls</td></tr>
+  </table>`,
+  practice:"自测：不看表格，说出页面一个标准结构里 head、body 各放什么，以及表单收集数据靠哪些标签。"
+},
+
+/* ================= 模块三：CSS ================= */
+{
+  id:"m3-1", module:"m3", title:"3.1 CSS 三种引入方式",
+  html:`<p>CSS（层叠样式表）控制网页外观，有三种写法，<strong>实际项目优先用外部样式表</strong>：</p>
+  <ul>
+    <li><strong>外部样式表</strong>：单独写一个 .css 文件，在 HTML 里用 <span class="note-inline">&lt;link&gt;</span> 引入，多个页面可共用。</li>
+    <li><strong>内部样式</strong>：写在 head 的 <span class="note-inline">&lt;style&gt;</span> 标签里，只对当前页生效。</li>
+    <li><strong>内联样式</strong>：直接写在标签的 style 属性里，优先级最高但难维护，只建议临时调试。</li>
+  </ul>
+  <p>CSS 基本语法：<span class="note-inline">选择器 { 属性: 值; }</span>，一条声明以分号结尾。</p>`,
+  code:`/* 外部文件 style.css */
+body {
+  background-color: #f5f7fa;
+  color: #1f2937;
+}
+
+/* HTML 中引入 */
+<link rel="stylesheet" href="style.css">
+
+<!-- 内部样式 -->
+<style>
+  h1 { color: #2563eb; }
+</style>
+
+<!-- 内联样式 -->
+<p style="font-size:18px; color:green;">内联文字</p>`,
+  lang:"CSS",
+  practice:"练习：把之前 HTML 练习页的背景色、标题颜色，分别用外部 css 文件的方式设置一遍。"
+},
+{
+  id:"m3-2", module:"m3", title:"3.2 选择器：选中你要美化的元素",
+  html:`<p>选择器决定「样式作用在谁身上」，常用如下：</p>
+  <ul>
+    <li><strong>标签选择器</strong>：直接写标签名，如 <span class="note-inline">p</span>。</li>
+    <li><strong>类选择器</strong>：<span class="note-inline">.类名</span>，最常用，可跨标签复用。</li>
+    <li><strong>id 选择器</strong>：<span class="note-inline">#id名</span>，只作用于唯一元素。</li>
+    <li><strong>后代选择器</strong>：<span class="note-inline">.card h3</span> 选中 .card 内部所有 h3。</li>
+    <li><strong>分组选择器</strong>：<span class="note-inline">h1, h2, p</span> 逗号并列，共用同一组样式。</li>
+    <li><strong>伪类</strong>：<span class="note-inline">a:hover</span> 鼠标悬停时生效。</li>
+  </ul>`,
+  code:`/* 标签选择器 */
+p { line-height: 1.8; }
+
+/* 类选择器 */
+.btn { padding: 8px 16px; border-radius: 8px; }
+
+/* id 选择器 */
+#header { height: 60px; }
+
+/* 后代选择器：只选中卡片内的标题 */
+.card h3 { color: #2563eb; }
+
+/* 分组选择器 */
+h1, h2, h3 { font-weight: 700; }
+
+/* 伪类：鼠标悬停 */
+.btn:hover { background: #1d4ed8; color: #fff; }`,
+  lang:"CSS",
+  note:"优先级：内联样式 > id 选择器 > 类选择器 > 标签选择器；同级时后写的覆盖先写的。",
+  practice:"练习：给三个段落设置同一个 class，用类选择器统一改字号；再给其中一个加 id 改颜色，观察优先级。"
+},
+{
+  id:"m3-3", module:"m3", title:"3.3 颜色、字体与文字样式",
+  html:`<h4>颜色写法</h4>
+  <ul>
+    <li>颜色名：<span class="note-inline">red</span>；十六进制：<span class="note-inline">#2563eb</span>；RGB：<span class="note-inline">rgb(37, 99, 235)</span>；带透明度：<span class="note-inline">rgba(37,99,235,0.5)</span>。</li>
+  </ul>
+  <h4>常用文字属性</h4>
+  <ul>
+    <li><span class="note-inline">font-size</span> 字号（px / rem）；<span class="note-inline">font-weight</span> 粗细；<span class="note-inline">font-family</span> 字体；<span class="note-inline">color</span> 文字颜色。</li>
+    <li><span class="note-inline">text-align</span> 对齐（left/center/right）；<span class="note-inline">line-height</span> 行高；<span class="note-inline">text-decoration</span> 下划线/删除线；<span class="note-inline">letter-spacing</span> 字间距。</li>
+  </ul>`,
+  code:`h1 {
+  color: #2563eb;
+  font-size: 28px;
+  font-weight: 700;
+  font-family: "Microsoft YaHei", sans-serif;
+  text-align: center;
+  letter-spacing: 2px;
+}
+
+p {
+  color: #374151;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+a { text-decoration: none; }`,
+  lang:"CSS",
+  practice:"练习：把页面标题居中、加粗、改成蓝色；正文行高调到 1.8，让阅读更舒服。"
+},
+{
+  id:"m3-4", module:"m3", title:"3.4 盒模型：每个元素都是一个盒子",
+  html:`<p>浏览器把每个元素都看成一个盒子，从内到外四层：</p>
+  <ul>
+    <li><strong>content 内容</strong>：文字或图片本身，由 width / height 决定。</li>
+    <li><strong>padding 内边距</strong>：内容到边框的距离（盒子内部留白）。</li>
+    <li><strong>border 边框</strong>：盒子的边线。</li>
+    <li><strong>margin 外边距</strong>：当前盒子和其他盒子之间的距离。</li>
+  </ul>
+  <div class="tip">📌 口诀：内容是果肉，padding 是果肉到果皮的距离，border 是果皮，margin 是两个水果之间的空隙。</div>`,
+  code:`.card {
+  width: 300px;
+  padding: 20px;        /* 内边距：上下左右 20px */
+  border: 1px solid #e5e7eb;
+  margin: 16px;         /* 外边距：与周围保持 16px */
+}
+
+/* 方向简写：margin: 上 右 下 左; */
+.box { margin: 10px 20px 10px 20px; }
+
+/* 让 width 包含 padding 和 border，布局更省心 */
+* { box-sizing: border-box; }`,
+  lang:"CSS",
+  note:"默认 box-sizing 为 content-box，设置 width 后再加 padding/border 会把盒子撑大；项目开头通常统一改成 border-box。",
+  practice:"练习：给一个 div 设置不同的 padding 和 margin，用浏览器 F12 的盒子模型图观察每层大小变化。"
+},
+{
+  id:"m3-5", module:"m3", title:"3.5 背景、边框、圆角与阴影",
+  html:`<ul>
+    <li><span class="note-inline">background-color</span> 背景色；<span class="note-inline">background-image</span> 背景图。</li>
+    <li><span class="note-inline">border</span> 边框：宽度 样式 颜色，样式常用 solid（实线）、dashed（虚线）。</li>
+    <li><span class="note-inline">border-radius</span> 圆角，设成 50% 可做圆形。</li>
+    <li><span class="note-inline">box-shadow</span> 阴影：水平偏移 垂直偏移 模糊度 颜色。</li>
+  </ul>`,
+  code:`.panel {
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  padding: 24px;
+}
+
+.avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #dbeafe;
+}`,
+  lang:"CSS",
+  practice:"练习：做一张白色卡片，加圆角和轻微阴影；再做一个圆形头像占位块。"
+},
+{
+  id:"m3-6", module:"m3", title:"3.6 显示方式：block、inline、inline-block 与隐藏",
+  html:`<ul>
+    <li><strong>块级元素（block）</strong>：独占一行，可设宽高，如 div、p、h1、section。</li>
+    <li><strong>行内元素（inline）</strong>：不换行，宽高由内容撑开，如 span、a、strong。</li>
+    <li><strong>行内块（inline-block）</strong>：不换行但可设宽高，常用于按钮、图片排列。</li>
+    <li><span class="note-inline">display: none</span>：元素彻底隐藏，不占位置；<span class="note-inline">visibility: hidden</span>：隐藏但仍占位。</li>
+  </ul>`,
+  code:`.inline-box { display: inline-block; width: 120px; }
+.hidden { display: none; }`,
+  lang:"CSS",
+  practice:"理解：为什么两个 span 放在一行，而两个 div 上下排列？用本节显示方式解释。"
+},
+{
+  id:"m3-7", module:"m3", title:"3.7 定位 position：控制元素放在哪",
+  html:`<ul>
+    <li><span class="note-inline">static</span>：默认，按正常文档流排列。</li>
+    <li><span class="note-inline">relative</span>：相对自身原位置偏移，仍占原位置。</li>
+    <li><span class="note-inline">absolute</span>：相对最近的「已定位」父元素定位，脱离文档流。</li>
+    <li><span class="note-inline">fixed</span>：相对浏览器窗口固定，滚动页面也不动（常用于固定导航、回到顶部按钮）。</li>
+  </ul>
+  <p>定位后用 <span class="note-inline">top / right / bottom / left</span> 控制偏移，用 <span class="note-inline">z-index</span> 控制层叠上下。</p>`,
+  code:`.header { position: fixed; top: 0; left: 0; width: 100%; z-index: 100; }
+
+.badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: red;
+  color: #fff;
+  border-radius: 999px;
+}`,
+  lang:"CSS",
+  practice:"练习：做一个固定在页面顶部的导航条；在卡片右上角加一个绝对定位的小角标。"
+},
+{
+  id:"m3-8", module:"m3", title:"3.8 Flex 弹性布局：最常用的一维排列方式",
+  html:`<p>Flex 用来把一排元素整齐排列、自动分配间距。给父容器设置 <span class="note-inline">display: flex</span>，子元素就成为弹性项目。</p>
+  <h4>容器常用属性</h4>
+  <ul>
+    <li><span class="note-inline">justify-content</span>：主轴对齐——flex-start 靠左 / center 居中 / flex-end 靠右 / space-between 两端贴边均分 / space-around 均分留白。</li>
+    <li><span class="note-inline">align-items</span>：交叉轴对齐——flex-start / center / flex-end / stretch。</li>
+    <li><span class="note-inline">flex-direction</span>：row 横向（默认）/ column 纵向。</li>
+    <li><span class="note-inline">gap</span>：子元素之间的间距。</li>
+  </ul>`,
+  code:`.nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.card-list {
+  display: flex;
+  flex-wrap: wrap;          /* 空间不够自动换行 */
+  gap: 20px;
+  justify-content: center;
+}
+
+.card { flex: 1; min-width: 240px; }  /* 自动伸缩占满剩余空间 */`,
+  lang:"CSS",
+  practice:"练习：用 Flex 做一个横向导航：左边 Logo，右边三个菜单，分别靠左右两端对齐并垂直居中。"
+},
+{
+  id:"m3-9", module:"m3", title:"3.9 Grid 网格布局：二维行列排列",
+  html:`<p>Grid 同时控制行和列，适合做卡片矩阵、整页骨架。父容器设 <span class="note-inline">display: grid</span>，用 <span class="note-inline">grid-template-columns</span> 定义列宽。</p>`,
+  code:`.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);  /* 三等分 */
+  gap: 20px;
+}
+
+/* 响应式写法：列宽最小 220px，放不下就自动减列 */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}`,
+  lang:"CSS",
+  note:"fr 是网格里的比例单位，1fr 表示占满一份剩余空间。新手先把 Flex 用熟，Grid 做卡片矩阵时再深入。",
+  practice:"练习：做一个三列卡片网格，三张卡片宽度一致、间距一致。"
+},
+{
+  id:"m3-10", module:"m3", title:"3.10 响应式与媒体查询：电脑和手机都好看",
+  html:`<p>响应式布局让同一套页面在不同屏幕宽度下自动调整。核心工具是 <strong>媒体查询 @media</strong>：当屏幕宽度满足条件时，应用指定样式。</p>`,
+  code:`/* 默认：电脑三列 */
+.card-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+/* 屏幕宽度小于 768px（平板/手机）：改成一列 */
+@media (max-width: 768px) {
+  .card-list { grid-template-columns: 1fr; }
+  .nav { flex-direction: column; }
+}`,
+  lang:"CSS",
+  note:"别忘了 head 里的 viewport meta 标签，否则手机会按电脑宽度缩放，媒体查询不生效。",
+  practice:"练习：把你的卡片列表在手机宽度下改成单列，缩小浏览器窗口验证效果。"
+},
+{
+  id:"m3-11", module:"m3", title:"3.11 CSS 常用属性速查表",
+  html:`<table class="cheatsheet">
+    <tr><th>分类</th><th>属性</th><th>作用</th></tr>
+    <tr><td>文字</td><td><code>color / font-size / font-weight / font-family / text-align / line-height</code></td><td>颜色、字号、粗细、字体、对齐、行高</td></tr>
+    <tr><td>盒子</td><td><code>width / height / padding / border / margin</code></td><td>尺寸与盒模型四层</td></tr>
+    <tr><td>外观</td><td><code>background / border-radius / box-shadow</code></td><td>背景、圆角、阴影</td></tr>
+    <tr><td>显示</td><td><code>display / visibility</code></td><td>块级/行内块/隐藏</td></tr>
+    <tr><td>定位</td><td><code>position / top / left / z-index</code></td><td>位置与层叠</td></tr>
+    <tr><td>Flex</td><td><code>justify-content / align-items / gap / flex-direction / flex</code></td><td>弹性排列与对齐</td></tr>
+    <tr><td>Grid</td><td><code>grid-template-columns / gap</code></td><td>网格行列</td></tr>
+    <tr><td>响应式</td><td><code>@media (max-width:)</code></td><td>按屏幕宽度切换样式</td></tr>
+  </table>`,
+  practice:"自测：不看表，说出做一张居中、带圆角阴影卡片需要哪些 CSS 属性。"
+},
+
+/* ================= 模块四：JavaScript ================= */
+{
+  id:"m4-1", module:"m4", title:"4.1 JS 引入方式与控制台",
+  html:`<p>JavaScript（简称 JS）让网页具备交互能力。三种引入方式和 CSS 类似：外部 <span class="note-inline">&lt;script src="main.js"&gt;</span>、页面内 <span class="note-inline">&lt;script&gt;</span> 标签、内联事件（少用）。</p>
+  <p><strong>控制台（Console）</strong>是调试 JS 的第一现场：按 F12 打开，用 <span class="note-inline">console.log()</span> 把结果打印出来查看。</p>`,
+  code:`<!-- 外部 JS 文件，建议放在 body 末尾 -->
+<script src="main.js"><\/script>
+
+<!-- 页面内脚本 -->
+<script>
+  console.log("页面加载成功");
+  console.log(1 + 1);
+<\/script>`,
+  lang:"JavaScript",
+  practice:"练习：写一行 console.log 输出你的名字，打开 F12 控制台确认能看到。"
+},
+{
+  id:"m4-2", module:"m4", title:"4.2 变量 let / const 与基本数据类型",
+  html:`<p>变量是存放数据的「盒子」。声明方式：</p>
+  <ul>
+    <li><span class="note-inline">let</span>：值可以改变的变量。</li>
+    <li><span class="note-inline">const</span>：常量，赋值后不能再改，优先使用。</li>
+  </ul>
+  <p>基本数据类型：数字 <span class="note-inline">Number</span>、字符串 <span class="note-inline">String</span>、布尔 <span class="note-inline">Boolean</span>（true/false）、空值 <span class="note-inline">null</span>、未定义 <span class="note-inline">undefined</span>。</p>`,
+  code:`let age = 18;            // 数字
+const name = "王同学";    // 字符串，引号包裹
+let isStudent = true;     // 布尔
+let score;                // undefined：声明了但没赋值
+
+age = 19;                 // let 可以重新赋值
+// name = "其他人";       // const 重新赋值会报错
+
+console.log(age, name, isStudent);`,
+  lang:"JavaScript",
+  note:"字符串可以用单引号或双引号；声明变量时要给初始值，避免出现 undefined。",
+  practice:"练习：声明三个变量分别存你的姓名、年龄、是否在校，用 console.log 打印出来。"
+},
+{
+  id:"m4-3", module:"m4", title:"4.3 运算符、字符串拼接与常用方法",
+  html:`<h4>算术运算符</h4>
+  <p><span class="note-inline">+ - * / %</span>（取余）、<span class="note-inline">++</span> 自增、<span class="note-inline">**</span> 乘方。比较运算符：<span class="note-inline">==</span> 相等、<span class="note-inline">===</span> 严格相等（类型和值都相同，推荐）、<span class="note-inline">!= &gt; &lt; &gt;= &lt;=</span>。逻辑运算符：<span class="note-inline">&&&</span> 并且、<span class="note-inline">||</span> 或者、<span class="note-inline">!</span> 取反。</p>
+  <h4>字符串常用操作</h4>`,
+  code:`let a = 10, b = 3;
+console.log(a + b);    // 13
+console.log(a % b);    // 1  取余
+console.log(a ** 2);   // 100 乘方
+
+// 字符串拼接：用 + 号
+let firstName = "张";
+let lastName = "三";
+let fullName = firstName + lastName;
+console.log("你好，" + fullName);
+
+// 常用字符串方法
+let text = "  Hello World  ";
+console.log(text.trim());          // 去掉首尾空格
+console.log(text.length);          // 字符长度
+console.log(text.toUpperCase());   // 转大写
+console.log(text.indexOf("World"));// 查找位置`,
+  lang:"JavaScript",
+  practice:"练习：用两个变量存城市和学校名，拼接成一句「我在 XX 读 XX」并打印。"
+},
+{
+  id:"m4-4", module:"m4", title:"4.4 条件判断：if / else if / else 与 switch",
+  html:`<p>条件判断让程序根据不同情况走不同分支。<span class="note-inline">===</span> 判断相等，<span class="note-inline">&&</span> 同时满足，<span class="note-inline">||</span> 满足其一。</p>`,
+  code:`let score = 85;
+
+if (score >= 90) {
+  console.log("优秀");
+} else if (score >= 60) {
+  console.log("及格");
+} else {
+  console.log("不及格");
+}
+
+// 多分支 switch
+let day = 3;
+switch (day) {
+  case 1:
+    console.log("周一");
+    break;
+  case 2:
+    console.log("周二");
+    break;
+  default:
+    console.log("其他");
+}`,
+  lang:"JavaScript",
+  note:"switch 每个 case 末尾记得写 break，否则会继续往下执行；条件明确、分支多时用 switch。",
+  practice:"练习：写一个判断成绩等级的程序，90 以上优秀、75 以上良好、60 以上及格、否则不及格。"
+},
+{
+  id:"m4-5", module:"m4", title:"4.5 循环：for 与 while",
+  html:`<p>循环用来重复执行一段代码。<strong>for</strong> 适合知道次数的场景；<strong>while</strong> 适合条件满足就一直循环。</p>`,
+  code:`// for 循环：初始化; 循环条件; 每次循环后的变化
+for (let i = 1; i <= 5; i++) {
+  console.log("第 " + i + " 次");
+}
+
+// while 循环
+let n = 3;
+while (n > 0) {
+  console.log("倒计时 " + n);
+  n--;
+}
+
+// 累加 1 到 100
+let sum = 0;
+for (let i = 1; i <= 100; i++) {
+  sum = sum + i;
+}
+console.log(sum);  // 5050`,
+  lang:"JavaScript",
+  practice:"练习：用 for 循环打印 1 到 20 中所有偶数；再用循环算出 1 到 10 的乘积。"
+},
+{
+  id:"m4-6", module:"m4", title:"4.6 数组与对象",
+  html:`<h4>数组 Array：一组按顺序排列的数据</h4>
+  <p>用 <span class="note-inline">[]</span> 包裹，下标从 0 开始；常用 <span class="note-inline">push</span> 末尾添加、<span class="note-inline">length</span> 长度、<span class="note-inline">forEach</span> 遍历。</p>
+  <h4>对象 Object：一组键值对，描述一个事物</h4>
+  <p>用 <span class="note-inline">{}</span> 包裹，属性名: 值，用 <span class="note-inline">对象.属性</span> 读取。</p>`,
+  code:`// 数组
+let fruits = ["苹果", "香蕉", "橙子"];
+console.log(fruits[0]);        // 苹果
+fruits.push("葡萄");           // 末尾添加
+console.log(fruits.length);    // 4
+
+fruits.forEach(function (item) {
+  console.log(item);
+});
+
+// 对象
+let student = {
+  name: "张三",
+  age: 20,
+  major: "计算机",
+  isStudent: true
+};
+console.log(student.name);     // 张三
+student.age = 21;              // 修改属性`,
+  lang:"JavaScript",
+  practice:"练习：定义一个数组存三门课程名并遍历打印；再定义一个对象描述你自己（姓名、年龄、爱好）。"
+},
+{
+  id:"m4-7", module:"m4", title:"4.7 函数：把一段逻辑打包复用",
+  html:`<p>函数是可重复调用的代码块：<strong>声明</strong>时写参数，<strong>调用</strong>时传具体值，<span class="note-inline">return</span> 把结果返回。</p>`,
+  code:`// 普通函数声明
+function add(a, b) {
+  return a + b;
+}
+let result = add(3, 5);
+console.log(result);   // 8
+
+// 带默认参数
+function greet(name, word) {
+  word = word || "你好";
+  console.log(word + "，" + name);
+}
+greet("李四");
+
+// 箭头函数（现代写法）
+const multiply = (x, y) => x * y;
+console.log(multiply(4, 5));  // 20`,
+  lang:"JavaScript",
+  note:"函数内部声明的变量只在函数里有效（局部变量）；return 之后的代码不会再执行。",
+  practice:"练习：写一个计算两数平均值的函数，传入两个数并打印结果。"
+},
+{
+  id:"m4-8", module:"m4", title:"4.8 DOM 操作：用 JS 找到并修改网页元素",
+  html:`<p>DOM（文档对象模型）把网页每个标签变成 JS 可以操作的对象。核心三步：<strong>获取元素 → 修改内容/样式/属性 → 触发更新</strong>。</p>
+  <ul>
+    <li><span class="note-inline">document.getElementById("id")</span>：按 id 获取。</li>
+    <li><span class="note-inline">document.querySelector(".类名")</span>：按 CSS 选择器获取第一个。</li>
+    <li><span class="note-inline">element.textContent</span>：读写文字；<span class="note-inline">element.innerHTML</span>：读写 HTML 结构。</li>
+    <li><span class="note-inline">element.style.属性</span>：改样式；<span class="note-inline">element.classList.add/remove</span>：增删类名。</li>
+  </ul>`,
+  code:`<!-- HTML -->
+<h2 id="title">原标题</h2>
+<p class="desc">一段说明文字</p>
+<button id="btn">点我修改</button>
+
+<script>
+  // 获取元素
+  const title = document.getElementById("title");
+  const desc = document.querySelector(".desc");
+
+  // 修改文字
+  title.textContent = "新标题";
+
+  // 修改样式
+  title.style.color = "#2563eb";
+  desc.style.fontSize = "16px";
+
+  // 修改属性
+  title.setAttribute("data-level", "1");
+<\/script>`,
+  lang:"HTML + JS",
+  practice:"练习：页面放一个标题和一个按钮，用 JS 把标题文字改成「DOM 操作成功」并变颜色。"
+},
+{
+  id:"m4-9", module:"m4", title:"4.9 事件：让元素响应点击、输入等动作",
+  html:`<p>事件是用户的动作：点击 click、输入 input、键盘按下 keydown、鼠标悬停 mouseover。用 <span class="note-inline">addEventListener</span> 给元素绑定事件处理函数。</p>`,
+  code:`<button id="helloBtn">点我打招呼</button>
+<p id="msg"></p>
+<input id="nameInput" placeholder="输入名字">
+
+<script>
+  const btn = document.getElementById("helloBtn");
+  const msg = document.getElementById("msg");
+  const input = document.getElementById("nameInput");
+
+  // 点击事件
+  btn.addEventListener("click", function () {
+    const name = input.value;   // 读取输入框内容
+    msg.textContent = "你好，" + name + "！欢迎来到网页。";
+  });
+
+  // 输入事件：边输入边响应
+  input.addEventListener("input", function () {
+    console.log("当前输入：" + input.value);
+  });
+<\/script>`,
+  lang:"HTML + JS",
+  note:"input.value 读取表单控件的值；事件处理函数里的 this 指向触发事件的元素。",
+  practice:"练习：做一个输入框 + 按钮，点击后把输入内容显示到页面下方。"
+},
+{
+  id:"m4-10", module:"m4", title:"4.10 实战：计数器 + 简易待办清单",
+  html:`<p>把 DOM 和事件串起来，做两个经典小例子。先看懂逻辑，再自己敲一遍。</p>
+  <h4>例子一：计数器</h4>`,
+  code:`<p>当前计数：<span id="count">0</span></p>
+<button id="plus">+1</button>
+<button id="minus">-1</button>
+<button id="reset">归零</button>
+
+<script>
+  let count = 0;
+  const countEl = document.getElementById("count");
+
+  function render() {
+    countEl.textContent = count;
+  }
+
+  document.getElementById("plus").addEventListener("click", function () {
+    count++;
+    render();
+  });
+  document.getElementById("minus").addEventListener("click", function () {
+    count--;
+    render();
+  });
+  document.getElementById("reset").addEventListener("click", function () {
+    count = 0;
+    render();
+  });
+<\/script>`,
+  lang:"HTML + JS",
+  html2:`<h4>例子二：简易待办清单</h4>`,
+  code2:`<input id="todoInput" placeholder="输入待办事项">
+<button id="addBtn">添加</button>
+<ul id="todoList"></ul>
+
+<script>
+  const input = document.getElementById("todoInput");
+  const list = document.getElementById("todoList");
+
+  document.getElementById("addBtn").addEventListener("click", function () {
+    const text = input.value.trim();
+    if (text === "") { return; }        // 空内容不添加
+
+    const li = document.createElement("li");  // 创建新元素
+    li.textContent = text;
+
+    // 点击条目可删除
+    li.addEventListener("click", function () {
+      li.remove();
+    });
+
+    list.appendChild(li);               // 放入列表
+    input.value = "";                   // 清空输入框
+  });
+<\/script>`,
+  lang2:"HTML + JS",
+  practice:"练习：在待办清单上加一个「清空全部」按钮；思考如何让已完成事项显示删除线。"
+},
+
+/* ================= 模块五：Python ================= */
+{
+  id:"m5-1", module:"m5", title:"5.1 Python 是什么、如何运行代码",
+  html:`<p>Python 是一门语法简洁、用途广泛的后端/脚本语言，可做网站后端、数据处理、自动化脚本等。运行方式有两种：</p>
+  <ul>
+    <li><strong>脚本文件</strong>：把代码写进 <span class="note-inline">.py</span> 文件，终端执行 <span class="note-inline">python 文件名.py</span>。</li>
+    <li><strong>交互模式</strong>：终端输入 <span class="note-inline">python</span> 进入，逐行输入即时看结果，适合试验。</li>
+  </ul>
+  <div class="tip">📌 Python 靠<strong>缩进</strong>划分代码块（一般 4 个空格），不用大括号；冒号 <span class="note-inline">:</span> 表示下一行进入缩进块。</div>`,
+  code:`# hello.py
+print("你好，Python！")
+print(1 + 1)`,
+  lang:"Python",
+  note:"print() 是最常用的输出函数，相当于 JS 的 console.log。",
+  practice:"练习：新建 hello.py，用 print 输出你的名字和一句话，终端运行查看结果。"
+},
+{
+  id:"m5-2", module:"m5", title:"5.2 变量与基本数据类型",
+  html:`<p>Python 声明变量<strong>不需要写类型关键字</strong>，直接 <span class="note-inline">变量名 = 值</span>，类型由值自动决定。</p>
+  <ul>
+    <li><span class="note-inline">int</span> 整数、<span class="note-inline">float</span> 小数、<span class="note-inline">str</span> 字符串、<span class="note-inline">bool</span> 布尔（True / False 首字母大写）。</li>
+    <li>用 <span class="note-inline">type()</span> 查看变量类型；<span class="note-inline">int() / float() / str()</span> 做类型转换。</li>
+  </ul>`,
+  code:`name = "王同学"      # 字符串
+age = 18             # 整数
+height = 1.75        # 小数
+is_student = True    # 布尔
+
+print(type(age))     # <class 'int'>
+print(name, age, height)
+
+# 类型转换
+age_text = str(age)  # 数字转字符串
+num = int("100")     # 字符串转数字`,
+  lang:"Python",
+  practice:"练习：定义三个变量存你的姓名、年龄、身高，用 print 输出，并查看其中数字变量的类型。"
+},
+{
+  id:"m5-3", module:"m5", title:"5.3 运算符与字符串常用操作",
+  html:`<h4>运算符</h4>
+  <p>算术：<span class="note-inline">+ - * /</span>、<span class="note-inline">//</span> 整除、<span class="note-inline">%</span> 取余、<span class="note-inline">**</span> 乘方。比较：<span class="note-inline">== != &gt; &lt; &gt;= &lt;=</span>。逻辑：<span class="note-inline">and / or / not</span>。</p>
+  <h4>字符串操作</h4>`,
+  code:`a = 10
+b = 3
+print(a / b)     # 3.333...
+print(a // b)    # 3  整除
+print(a % b)     # 1  取余
+print(a ** 2)    # 100
+
+# 字符串拼接与格式化
+first = "张"
+last = "三"
+full = first + last
+print("你好，" + full)
+
+# f-string：在字符串里直接嵌入变量
+print(f"姓名：{full}，年龄：{age}")
+
+# 常用方法
+text = "  Hello World  "
+print(text.strip())           # 去空格
+print(len(text))              # 长度
+print(text.upper())           # 大写
+print(text.replace("World", "Python"))`,
+  lang:"Python",
+  practice:"练习：用 f-string 输出一句包含你姓名和年龄的话；再把一段文字转大写并去掉首尾空格。"
+},
+{
+  id:"m5-4", module:"m5", title:"5.4 条件判断：if / elif / else",
+  html:`<p>Python 的条件结构以冒号结尾，下一行缩进。<span class="note-inline">elif</span> 相当于 JS 的 else if。</p>`,
+  code:`score = 85
+
+if score >= 90:
+    print("优秀")
+elif score >= 60:
+    print("及格")
+else:
+    print("不及格")
+
+# 多条件
+age = 20
+if age >= 18 and age < 60:
+    print("成年劳动力")
+elif age >= 60:
+    print("老年")
+else:
+    print("未成年")`,
+  lang:"Python",
+  practice:"练习：写一个判断数字正负零的程序：大于 0 输出正数，小于 0 输出负数，否则输出零。"
+},
+{
+  id:"m5-5", module:"m5", title:"5.5 循环：for、while 与 range",
+  html:`<ul>
+    <li><span class="note-inline">for 变量 in 序列</span>：遍历列表、字符串或 range 生成的数字序列。</li>
+    <li><span class="note-inline">range(n)</span>：生成 0 到 n-1；<span class="note-inline">range(1, 6)</span>：1 到 5。</li>
+    <li><span class="note-inline">while 条件</span>：条件为真就反复执行。</li>
+    <li><span class="note-inline">break</span> 跳出循环，<span class="note-inline">continue</span> 跳过本次。</li>
+  </ul>`,
+  code:`# for 遍历 range
+for i in range(1, 6):
+    print("第", i, "次")
+
+# 遍历列表
+fruits = ["苹果", "香蕉", "橙子"]
+for f in fruits:
+    print(f)
+
+# while 倒计时
+n = 3
+while n > 0:
+    print("倒计时", n)
+    n = n - 1
+
+# 累加 1 到 100
+total = 0
+for i in range(1, 101):
+    total = total + i
+print(total)`,
+  lang:"Python",
+  practice:"练习：用 for 循环打印 1 到 20 的偶数；用 while 实现从 10 倒数到 1。"
+},
+{
+  id:"m5-6", module:"m5", title:"5.6 列表、字典、元组、集合",
+  html:`<h4>列表 list（有序、可改）：方括号</h4>
+  <p>下标从 0 开始；<span class="note-inline">append</span> 末尾添加、<span class="note-inline">len()</span> 长度、<span class="note-inline">切片</span>取片段。</p>
+  <h4>字典 dict（键值对）：花括号</h4>
+  <p>用 <span class="note-inline">字典["键"]</span> 取值，相当于 JS 对象。</p>
+  <h4>元组 tuple（有序、不可改）：小括号；集合 set（去重、无序）：花括号但无键。</h4>`,
+  code:`# 列表
+fruits = ["苹果", "香蕉", "橙子"]
+print(fruits[0])          # 苹果
+fruits.append("葡萄")
+print(len(fruits))        # 4
+print(fruits[1:3])        # 切片：['香蕉', '橙子']
+
+# 字典
+student = {
+    "name": "张三",
+    "age": 20,
+    "major": "计算机"
+}
+print(student["name"])    # 张三
+student["age"] = 21       # 修改
+student["city"] = "济南"  # 新增键值对
+
+# 遍历字典
+for key, value in student.items():
+    print(key, "=", value)
+
+# 元组（不可修改）
+point = (3, 5)
+
+# 集合去重
+nums = [1, 2, 2, 3, 3, 3]
+print(set(nums))          # {1, 2, 3}`,
+  lang:"Python",
+  practice:"练习：定义一个字典存你的信息，遍历打印每个键值对；再用集合给一个重复数字列表去重。"
+},
+{
+  id:"m5-7", module:"m5", title:"5.7 函数：def 定义、参数与返回值",
+  html:`<p>Python 用 <span class="note-inline">def</span> 定义函数，<span class="note-inline">return</span> 返回结果，可设置默认参数。</p>`,
+  code:`def add(a, b):
+    return a + b
+
+result = add(3, 5)
+print(result)          # 8
+
+# 默认参数
+def greet(name, word="你好"):
+    print(word + "，" + name)
+
+greet("李四")
+greet("王五", "早上好")
+
+# 多个返回值
+def calc(a, b):
+    return a + b, a - b
+
+s, d = calc(10, 3)
+print(s, d)            # 13 7`,
+  lang:"Python",
+  practice:"练习：写一个计算列表平均值的函数，传入数字列表，返回平均值。"
+},
+{
+  id:"m5-8", module:"m5", title:"5.8 文件读写",
+  html:`<p>用 <span class="note-inline">open()</span> 操作文件，常用模式：<span class="note-inline">r</span> 读、<span class="note-inline">w</span> 写（覆盖）、<span class="note-inline">a</span> 追加。推荐 <span class="note-inline">with</span> 语句，用完自动关闭文件。</p>`,
+  code:`# 写入文件
+with open("note.txt", "w", encoding="utf-8") as f:
+    f.write("第一行内容\n")
+    f.write("第二行内容\n")
+
+# 读取文件
+with open("note.txt", "r", encoding="utf-8") as f:
+    content = f.read()
+    print(content)
+
+# 逐行读取
+with open("note.txt", "r", encoding="utf-8") as f:
+    for line in f:
+        print(line.strip())
+
+# 追加内容
+with open("note.txt", "a", encoding="utf-8") as f:
+    f.write("追加的一行\n")`,
+  lang:"Python",
+  note:"打开文件时指定 encoding=\"utf-8\"，避免中文乱码；w 模式会清空原文件，谨慎使用。",
+  practice:"练习：把几句留言写入 messages.txt，再读出来逐行打印。"
+},
+{
+  id:"m5-9", module:"m5", title:"5.9 模块与 pip 安装第三方库",
+  html:`<p>模块就是别人写好、可直接引用的代码文件。Python 自带大量标准库；第三方库用包管理工具 <strong>pip</strong> 安装。</p>`,
+  code:`# 引用标准库
+import math
+print(math.sqrt(16))     # 4.0
+
+from random import randint
+print(randint(1, 100))   # 1~100 随机整数
+
+# 终端安装第三方库（在命令行执行，不是写在 .py 里）
+# pip install flask
+# pip install requests`,
+  lang:"Python",
+  note:"pip install 命令在终端运行；安装后在代码里 import 对应库即可使用。",
+  practice:"练习：用 random 库生成一个 1 到 10 的随机数并打印；尝试 pip 安装 flask 为下一节约做准备。"
+},
+{
+  id:"m5-10", module:"m5", title:"5.10 Flask 入门：用 Python 写一个网页后端",
+  html:`<p>Flask 是轻量 Python Web 框架，几行代码就能启动一个网站服务。<strong>路由</strong>把网址和后端函数对应起来：用户访问某个路径，函数返回页面或数据。</p>`,
+  code:`# app.py
+# 先执行：pip install flask
+from flask import Flask
+
+app = Flask(__name__)
+
+# 首页路由
+@app.route("/")
+def index():
+    return "<h1>欢迎来到我的网站</h1><p>这是 Python Flask 返回的页面</p>"
+
+# 带参数的路由
+@app.route("/hello/<name>")
+def hello(name):
+    return f"<h2>你好，{name}！</h2>"
+
+# 启动服务
+if __name__ == "__main__":
+    app.run(debug=True)`,
+  lang:"Python",
+  note:"运行 python app.py 后，终端会显示一个本地地址（通常是 http://127.0.0.1:5000），浏览器打开即可看到页面；debug=True 开启调试模式，改代码后自动重启。",
+  practice:"练习：跑通上面的 Flask 程序，访问首页和 /hello/你的名字 两个地址，观察返回内容。"
+},
+{
+  id:"m5-11", module:"m5", title:"5.11 Python 常见易错点",
+  html:`<ul>
+    <li><strong>缩进不一致</strong>：同一代码块必须统一用 4 个空格，混用 Tab 和空格会报错。</li>
+    <li><strong>冒号遗漏</strong>：if、for、def、while 行尾都要写冒号。</li>
+    <li><strong>大小写敏感</strong>：True/False/None 首字母大写，变量名 age 和 Age 是两个变量。</li>
+    <li><strong>整数与字符串直接拼接</strong>：需要先用 str() 转换。</li>
+    <li><strong>列表下标越界</strong>：下标从 0 开始，长度为 n 的列表最大下标是 n-1。</li>
+    <li><strong>中文标点</strong>：代码里的括号、引号、逗号必须是英文半角。</li>
+  </ul>`,
+  practice:"自测：把上面每条错误对应到自己写过的代码里，确认以后能快速识别报错信息。"
+},
+
+/* ================= 模块六：综合实战 ================= */
+{
+  id:"m6-1", module:"m6", title:"6.1 实战项目拆解：从需求到页面结构",
+  html:`<p>本模块做一个<strong>留言板网站</strong>：游客在页面输入昵称和留言，提交后保存到后端，页面下方实时显示所有留言。这是一个麻雀虽小五脏俱全的完整前后端项目。</p>
+  <h4>第一步：列需求和页面元素</h4>
+  <ul>
+    <li>顶部标题；昵称输入框；留言内容输入框；提交按钮。</li>
+    <li>下方留言列表：每条显示昵称、内容、时间。</li>
+  </ul>
+  <h4>第二步：划分前后端职责</h4>
+  <ul>
+    <li><strong>前端</strong>：搭建表单与列表样式，提交时用 fetch 把数据发给后端；页面加载时向后端要留言列表并渲染。</li>
+    <li><strong>后端 Flask</strong>：提供两个接口——<span class="note-inline">GET /api/messages</span> 返回留言列表；<span class="note-inline">POST /api/messages</span> 接收并保存新留言。</li>
+  </ul>
+  <div class="tip">📌 开发顺序建议：先把前端页面和样式做出来（哪怕数据先写死），再接后端接口；这样每一步都能在浏览器看到效果。</div>`,
+  practice:"练习：在动手前，先在纸上画出留言板的草图，标出输入框、按钮、列表分别放在什么位置。"
+},
+{
+  id:"m6-2", module:"m6", title:"6.2 完整前端页面代码（HTML + CSS + JS）",
+  html:`<p>新建 <span class="note-inline">index.html</span>，下面是留言板前端完整代码。样式内嵌在 style 里，交互逻辑写在底部 script 中；此时先关注页面结构和写法，接口对接见 6.4。</p>`,
+  code:`<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我的留言板</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Microsoft YaHei", sans-serif; background: #f6f8fc; color: #1f2937; }
+    .wrap { max-width: 640px; margin: 0 auto; padding: 24px 16px; }
+    h1 { font-size: 24px; margin-bottom: 20px; color: #2563eb; }
+    .form-card { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); margin-bottom: 24px; }
+    input, textarea { width: 100%; padding: 10px 12px; border: 1px solid #e5e7eb; border-radius: 10px; font-size: 15px; margin-bottom: 12px; }
+    textarea { min-height: 80px; resize: vertical; }
+    button { background: #2563eb; color: #fff; border: none; border-radius: 10px; padding: 10px 20px; font-size: 15px; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    .msg-item { background: #fff; border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .msg-meta { font-size: 13px; color: #6b7280; margin-bottom: 6px; }
+    .msg-content { font-size: 15px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>📝 我的留言板</h1>
+
+    <div class="form-card">
+      <input id="nameInput" placeholder="你的昵称">
+      <textarea id="contentInput" placeholder="写下想说的话…"></textarea>
+      <button id="submitBtn">提交留言</button>
+    </div>
+
+    <div id="msgList"></div>
+  </div>
+
+  <script>
+    const nameInput = document.getElementById("nameInput");
+    const contentInput = document.getElementById("contentInput");
+    const submitBtn = document.getElementById("submitBtn");
+    const msgList = document.getElementById("msgList");
+
+    // 渲染留言列表
+    function renderList(messages) {
+      msgList.innerHTML = "";
+      messages.forEach(function (item) {
+        const div = document.createElement("div");
+        div.className = "msg-item";
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+        meta.textContent = item.name + " · " + item.time;
+        const content = document.createElement("div");
+        content.className = "msg-content";
+        content.textContent = item.content;
+        div.appendChild(meta);
+        div.appendChild(content);
+        msgList.appendChild(div);
+      });
+    }
+
+    // 页面加载时拉取留言（接口见 6.4）
+    function loadMessages() {
+      fetch("/api/messages")
+        .then(function (res) { return res.json(); })
+        .then(function (data) { renderList(data); })
+        .catch(function (err) { console.log(err); });
+    }
+
+    // 提交新留言
+    submitBtn.addEventListener("click", function () {
+      const name = nameInput.value.trim();
+      const content = contentInput.value.trim();
+      if (name === "" || content === "") { alert("昵称和内容不能为空"); return; }
+
+      fetch("/api/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: name, content: content })
+      })
+        .then(function (res) { return res.json(); })
+        .then(function () {
+          nameInput.value = "";
+          contentInput.value = "";
+          loadMessages();
+        });
+    });
+
+    loadMessages();
+  <\/script>
+</body>
+</html>`,
+  lang:"HTML / CSS / JS",
+  practice:"练习：先把这段代码保存打开，由于后端还没写，列表会是空的；尝试在 JS 里写死两条假留言调用 renderList，确认页面样式正常。"
+},
+{
+  id:"m6-3", module:"m6", title:"6.3 完整 Flask 后端代码",
+  html:`<p>新建 <span class="note-inline">app.py</span>，负责保存留言并提供两个接口。演示阶段留言存在内存列表里，重启服务后清空；后续可换成数据库。</p>`,
+  code:`# app.py
+# 先执行：pip install flask
+from flask import Flask, jsonify, request
+from datetime import datetime
+
+app = Flask(__name__)
+
+# 内存里保存留言：每条是一个字典
+messages = [
+    {"name": "示例用户", "content": "第一条留言！", "time": "2026-01-01 10:00"}
+]
+
+# 获取全部留言
+@app.route("/api/messages", methods=["GET"])
+def get_messages():
+    return jsonify(messages)
+
+# 提交新留言
+@app.route("/api/messages", methods=["POST"])
+def add_message():
+    data = request.get_json()          # 读取前端发来的 JSON
+    name = data.get("name", "匿名")
+    content = data.get("content", "")
+    now = datetime.now().strftime("%Y-%m-%d %H:%M")
+
+    new_msg = {"name": name, "content": content, "time": now}
+    messages.append(new_msg)
+
+    return jsonify({"ok": True, "message": new_msg})
+
+# 把前端页面作为首页返回
+@app.route("/")
+def index():
+    return app.send_static_file("index.html")
+
+if __name__ == "__main__":
+    app.run(debug=True)`,
+  lang:"Python",
+  note:"项目目录建议：app.py 与一个 static 文件夹，把 index.html 放进 static 里，Flask 才能用 send_static_file 找到页面。",
+  practice:"练习：按说明建好目录结构，运行 python app.py，浏览器访问本地地址，确认示例留言能显示出来。"
+},
+{
+  id:"m6-4", module:"m6", title:"6.4 前后端如何对接：fetch 与 JSON",
+  html:`<p>前后端通过 HTTP 请求通信，交换的数据格式是 <strong>JSON</strong>（键值对文本）。前端用浏览器自带的 <span class="note-inline">fetch</span> 发请求：</p>
+  <ul>
+    <li><strong>GET</strong>：索取数据，如加载留言列表。</li>
+    <li><strong>POST</strong>：提交数据，如新增留言；请求体用 <span class="note-inline">JSON.stringify</span> 转成 JSON 字符串。</li>
+    <li>后端用 <span class="note-inline">request.get_json()</span> 读取，用 <span class="note-inline">jsonify()</span> 返回 JSON。</li>
+  </ul>
+  <h4>一次完整对话流程</h4>
+  <ol>
+    <li>页面加载 → 前端 GET /api/messages → 后端返回留言数组 → 前端渲染列表。</li>
+    <li>用户点提交 → 前端 POST /api/messages（带上昵称和内容）→ 后端保存并返回成功 → 前端重新拉取列表刷新。</li>
+  </ol>`,
+  code:`// 前端：GET 获取数据
+fetch("/api/messages")
+  .then(function (res) { return res.json(); })
+  .then(function (data) { console.log(data); });
+
+// 前端：POST 提交数据
+fetch("/api/messages", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ name: "张三", content: "你好" })
+});
+
+# 后端：读取与返回
+data = request.get_json()        # 读取 JSON
+return jsonify({"ok": True})     # 返回 JSON`,
+  lang:"JS / Python",
+  practice:"理解：对照 6.2 和 6.3，画出从点击按钮到列表刷新的完整数据流，指出每一步谁在发请求、谁在返回数据。"
+},
+{
+  id:"m6-5", module:"m6", title:"6.5 从本地到上线：部署思路",
+  html:`<p>目前程序跑在自己电脑的 <span class="note-inline">127.0.0.1</span>（本机回环地址），别人访问不到。上线的基本思路：</p>
+  <ul>
+    <li><strong>云服务器</strong>：租一台公网服务器，把代码上传，安装 Python 和依赖，用 Gunicorn 等服务运行 Flask，再用 Nginx 转发端口。</li>
+    <li><strong>数据库</strong>：把内存列表换成 SQLite / MySQL，留言才能长期保存。</li>
+    <li><strong>域名</strong>：可选，把公网 IP 绑定成好记的网址；线上环境务必关闭 debug 模式。</li>
+  </ul>
+  <div class="tip">📌 初学者先把本地跑通、理解请求流转即可；部署属于下一阶段内容，等项目做熟练后再接触服务器和数据库。</div>`,
+  practice:"了解：列出一个网站从本地开发到公网可访问，还缺哪些环节（服务器、数据库、域名、部署工具）。"
+},
+{
+  id:"m6-6", module:"m6", title:"6.6 由易到难练手项目清单",
+  html:`<p>看完不等于学会，下面按难度排列，逐个独立完成（不抄答案、遇到报错自己查）：</p>
+  <table class="cheatsheet">
+    <tr><th>难度</th><th>项目</th><th>练习重点</th></tr>
+    <tr><td>★ 入门</td><td>个人简介主页</td><td>HTML 结构、CSS 排版、图片与链接</td></tr>
+    <tr><td>★ 入门</td><td>静态作品展示页</td><td>Flex/Grid 布局、卡片、响应式</td></tr>
+    <tr><td>★★ 进阶</td><td>计数器 / 待办清单 / 图片画廊</td><td>DOM 操作、事件、数组渲染</td></tr>
+    <tr><td>★★ 进阶</td><td>表单校验页面</td><td>input 事件、条件判断、提示反馈</td></tr>
+    <tr><td>★★★ 全栈</td><td>留言板 / 登录注册页</td><td>Flask 接口、fetch 对接、JSON 交互</td></tr>
+    <tr><td>★★★ 全栈</td><td>简单笔记应用</td><td>增删改查、文件或数据库存储</td></tr>
+    <tr><td>★★★★ 挑战</td><td>个人博客 / 课程清单网站</td><td>多页面、模板复用、数据持久化</td></tr>
+  </table>`,
+  practice:"目标：先独立完成前两个入门项目，再挑战带 JS 交互的进阶项目，最后做一个完整全栈小项目。"
+},
+
+/* ================= 模块七：方法与路线 ================= */
+{
+  id:"m7-1", module:"m7", title:"7.1 零基础学习节奏建议",
+  html:`<ul>
+    <li><strong>按顺序学，不跳步</strong>：HTML → CSS → JS → Python，前面没吃透不要急着学框架。</li>
+    <li><strong>每天敲一点</strong>：每次 1~2 小时，看懂一段就动手敲一遍，比反复看视频有效得多。</li>
+    <li><strong>先模仿再原创</strong>：先照着示例做出来，再改颜色、改文字、加功能，逐步变成自己的作品。</li>
+    <li><strong>建立作品集</strong>：每完成一个项目就保留代码，攒到 3~5 个小项目就是能展示的学习成果。</li>
+  </ul>`,
+  practice:"给自己定一个四周计划：第 1 周 HTML+CSS，第 2 周 JS 基础，第 3 周 Python+Flask，第 4 周做全栈小项目。"
+},
+{
+  id:"m7-2", module:"m7", title:"7.2 遇到报错怎么办",
+  html:`<ul>
+    <li><strong>先读报错最后一行</strong>：它通常指出错误类型和所在文件、行号。</li>
+    <li><strong>浏览器端问题</strong>：F12 看 Console 红色报错；网络请求看 Network 面板状态码。</li>
+    <li><strong>Python 后端问题</strong>：看终端 Traceback，最下面一行是错误原因，往上找自己写的代码行。</li>
+    <li><strong>常见排查</strong>：标签/括号是否闭合、引号是否成对、路径和文件名是否正确、缩进是否一致、变量名是否拼写一致。</li>
+    <li><strong>搜索报错信息</strong>：把报错原文复制到搜索引擎，绝大多数问题都有人遇到过。</li>
+  </ul>`,
+  practice:"练习：故意写错一处（如漏写引号），观察浏览器或终端报什么错，学会定位到具体行。"
+},
+{
+  id:"m7-3", module:"m7", title:"7.3 学完本站后的进阶路线",
+  html:`<p>掌握基础全栈之后，可以按下面方向继续深入：</p>
+  <ul>
+    <li><strong>前端深入</strong>：CSS 进阶动画、ES6+ 新语法、前端工程化，再学 Vue 或 React 框架。</li>
+    <li><strong>后端深入</strong>：SQL 与数据库（SQLite/MySQL）、RESTful 接口设计、用户登录与会话。</li>
+    <li><strong>工程能力</strong>：Git 版本管理、项目目录规范、接口文档、部署上线。</li>
+    <li><strong>拓展方向</strong>：Python 数据分析、自动化脚本、爬虫、人工智能应用等，按需选择。</li>
+  </ul>
+  <div class="tip">🎯 核心心法：编程是一门手艺，看懂只是起点，能独立把想法变成可运行的网站，才是真正学会。保持敲代码，遇到问题逐个解决，你完全可以从零基础走到独立手搓网站。</div>`,
+  practice:"收尾任务：回顾本站所有小节，把勾选「已掌握」作为清单；挑一个你最想做的网站，按模块六的拆解方法开始动手。"
+}
+];
+
+/* ============ 渲染与交互逻辑 ============ */
+const sidebar = document.getElementById("sidebar");
+const lessonsBox = document.getElementById("lessons");
+const searchInput = document.getElementById("searchInput");
+const progressBar = document.getElementById("progressBar");
+const progressText = document.getElementById("progressText");
+
+const DONE_KEY = "coding_site_done_v1";
+let doneMap = {};
+try { doneMap = JSON.parse(localStorage.getItem(DONE_KEY) || "{}"); } catch (e) { doneMap = {}; }
+
+function saveDone() {
+  localStorage.setItem(DONE_KEY, JSON.stringify(doneMap));
+}
+
+/* 生成一个代码块（code 为纯文本，用 textContent 写入，避免转义问题） */
+function codeBlock(code, lang) {
+  if (code === undefined || code === null) return document.createDocumentFragment();
+  const block = document.createElement("div");
+  block.className = "code-block";
+  const langTag = document.createElement("span");
+  langTag.className = "lang";
+  langTag.textContent = lang || "代码";
+  const copyBtn = document.createElement("button");
+  copyBtn.className = "copy-btn";
+  copyBtn.textContent = "复制";
+  const pre = document.createElement("pre");
+  const codeEl = document.createElement("code");
+  codeEl.textContent = code;
+  pre.appendChild(codeEl);
+  block.appendChild(langTag);
+  block.appendChild(copyBtn);
+  block.appendChild(pre);
+  copyBtn.addEventListener("click", function () {
+    const text = codeEl.textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        copyBtn.textContent = "已复制";
+        setTimeout(function () { copyBtn.textContent = "复制"; }, 1500);
+      });
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      document.execCommand("copy"); document.body.removeChild(ta);
+      copyBtn.textContent = "已复制";
+      setTimeout(function () { copyBtn.textContent = "复制"; }, 1500);
+    }
+  });
+  return block;
+}
+
+function renderSidebar(filter) {
+  sidebar.innerHTML = "";
+  MODULES.forEach(function (mod) {
+    const items = COURSES.filter(function (c) { return c.module === mod.key; });
+    const matched = items.filter(function (c) {
+      if (!filter) return true;
+      return c.title.toLowerCase().includes(filter) || c.html.toLowerCase().includes(filter);
+    });
+    if (items.length === 0) return;
+    const wrap = document.createElement("div");
+    wrap.className = "nav-module";
+    const h3 = document.createElement("h3");
+    h3.textContent = mod.name;
+    wrap.appendChild(h3);
+    matched.forEach(function (c) {
+      const a = document.createElement("a");
+      a.href = "#" + c.id;
+      a.textContent = c.title;
+      if (doneMap[c.id]) a.classList.add("done");
+      wrap.appendChild(a);
+    });
+    sidebar.appendChild(wrap);
+  });
+}
+
+function renderLessons(filter) {
+  lessonsBox.innerHTML = "";
+  MODULES.forEach(function (mod) {
+    const items = COURSES.filter(function (c) { return c.module === mod.key; });
+    const matched = items.filter(function (c) {
+      if (!filter) return true;
+      return c.title.toLowerCase().includes(filter) || c.html.toLowerCase().includes(filter);
+    });
+    if (matched.length === 0) return;
+
+    const mTitle = document.createElement("div");
+    mTitle.className = "module-title";
+    mTitle.textContent = mod.name;
+    lessonsBox.appendChild(mTitle);
+
+    matched.forEach(function (c) {
+      const sec = document.createElement("section");
+      sec.className = "lesson";
+      sec.id = c.id;
+
+      const head = document.createElement("div");
+      head.className = "lesson-head";
+      const num = document.createElement("span");
+      num.className = "lesson-num";
+      num.textContent = c.title.split(" ")[0];
+      const h2 = document.createElement("h2");
+      h2.textContent = c.title.replace(/^[\d.]+\s*/, "");
+      const check = document.createElement("label");
+      check.className = "done-check";
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !!doneMap[c.id];
+      const checkText = document.createElement("span");
+      checkText.textContent = "已掌握";
+      check.appendChild(cb);
+      check.appendChild(checkText);
+      head.appendChild(num);
+      head.appendChild(h2);
+      head.appendChild(check);
+      sec.appendChild(head);
+
+      const desc = document.createElement("div");
+      desc.innerHTML = c.html;
+      sec.appendChild(desc);
+
+      if (c.code !== undefined) sec.appendChild(codeBlock(c.code, c.lang));
+      if (c.html2) {
+        const h = document.createElement("div");
+        h.innerHTML = c.html2;
+        sec.appendChild(h);
+      }
+      if (c.code2 !== undefined) sec.appendChild(codeBlock(c.code2, c.lang2));
+
+      if (c.note) {
+        const tip = document.createElement("div");
+        tip.className = "tip";
+        tip.textContent = "📌 " + c.note;
+        sec.appendChild(tip);
+      }
+      if (c.practice) {
+        const pr = document.createElement("div");
+        pr.className = "practice";
+        pr.textContent = "✏️ " + c.practice;
+        sec.appendChild(pr);
+      }
+
+      cb.addEventListener("change", function () {
+        if (cb.checked) doneMap[c.id] = true; else delete doneMap[c.id];
+        saveDone();
+        updateProgress();
+        renderSidebar(filter);
+      });
+
+      lessonsBox.appendChild(sec);
+    });
+  });
+  if (lessonsBox.children.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "没有找到匹配的知识点，换个关键词试试。";
+    lessonsBox.appendChild(empty);
+  }
+}
+
+function updateProgress() {
+  const total = COURSES.length;
+  const done = COURSES.filter(function (c) { return doneMap[c.id]; }).length;
+  progressText.textContent = done + "/" + total;
+  progressBar.style.width = (total ? (done / total) * 100 : 0) + "%";
+}
+
+searchInput.addEventListener("input", function () {
+  const filter = searchInput.value.trim().toLowerCase();
+  renderSidebar(filter);
+  renderLessons(filter);
+});
+
+renderSidebar("");
+renderLessons("");
+updateProgress();
+</script>
+</body>
+</html>
